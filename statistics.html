@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task Statistics</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Task Statistics</h1>
+      <p class="subtitle">Implemented by Student ID: <strong id="implementer-id">YOUR_STUDENT_ID</strong></p>
+    </div>
+    <nav style="display:flex; gap:10px;">
+      <button id="refresh-btn" class="btn btn-primary">Refresh Statistics</button>
+      <a href="index.html" class="btn btn-secondary">&larr; Back to Tasks</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <h2>Summary</h2>
+      <p>Total tasks: <strong id="total-tasks">0</strong></p>
+      <p>Completed tasks: <strong id="completed-tasks">0</strong></p>
+      <p>Incomplete tasks: <strong id="incomplete-tasks">0</strong></p>
+      <p>Completion rate: <strong id="completion-rate">0%</strong></p>
+    </section>
+
+    <section class="panel">
+      <h2>Tasks by Category</h2>
+      <ul id="category-stats" class="tasks-list"></ul>
+    </section>
+  </main>
+
+  <script>
+    const IMPLEMENTER_STUDENT_ID = "79825";
+    document.getElementById("implementer-id").textContent = IMPLEMENTER_STUDENT_ID;
+
+    let supabaseUrl = "";
+    let supabaseKey = "";
+
+    async function initConfig() {
+      const res = await fetch("./config.json");
+      const cfg = await res.json();
+      supabaseUrl = cfg.supabaseUrl.replace(/\/+$/, "");
+      supabaseKey = cfg.supabaseAnonKey;
+    }
+
+    async function loadStatistics() {
+      const headers = {
+        apikey: supabaseKey,
+        Authorization: `Bearer ${supabaseKey}`
+      };
+
+      const [categoriesRes, tasksRes] = await Promise.all([
+        fetch(`${supabaseUrl}/rest/v1/categories?select=*`, { headers }),
+        fetch(`${supabaseUrl}/rest/v1/tasks?select=*,categories(name)`, { headers })
+      ]);
+
+      const categories = await categoriesRes.json();
+      const tasks = await tasksRes.json();
+
+      const total = tasks.length;
+      const completed = tasks.filter((t) => t.completed).length;
+      const incomplete = total - completed;
+      const rate = total > 0 ? ((completed / total) * 100).toFixed(1) : "0.0";
+
+      document.getElementById("total-tasks").textContent = total;
+      document.getElementById("completed-tasks").textContent = completed;
+      document.getElementById("incomplete-tasks").textContent = incomplete;
+      document.getElementById("completion-rate").textContent = `${rate}%`;
+
+      const countsByCategory = {};
+      for (const cat of categories) {
+        countsByCategory[cat.name] = 0;
+      }
+      countsByCategory["Uncategorized"] = 0;
+
+      for (const task of tasks) {
+        const catName = task.categories && task.categories.name ? task.categories.name : "Uncategorized";
+        if (!(catName in countsByCategory)) {
+          countsByCategory[catName] = 0;
+        }
+        countsByCategory[catName] += 1;
+      }
+
+      const listEl = document.getElementById("category-stats");
+      listEl.innerHTML = Object.entries(countsByCategory)
+        .map(([name, count]) => `<li class="task-item"><span>${name}</span><strong>${count}</strong></li>`)
+        .join("");
+    }
+
+    document.getElementById("refresh-btn").addEventListener("click", loadStatistics);
+
+    (async () => {
+      await initConfig();
+      await loadStatistics();
+    })();
+  </script>
+</body>
+</html>
