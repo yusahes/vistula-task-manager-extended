@@ -1,7 +1,7 @@
 # Vistula Task Manager Extended
 
 - **Student ID:** `79825`
-- **Deployed App:** `https://USERNAME.github.io/vistula-task-manager-extended/`
+- **Deployed App:** `https://yusahes.github.io/vistula-task-manager-extended/`
 
 ## Database Structure & Relationship
 - `categories`: `id` (`BIGINT`, primary key, auto-generated), `name` (`TEXT`, required).
@@ -16,6 +16,3 @@
 - `GET /rest/v1/tasks?completed=eq.false` — filter incomplete tasks.
 - `PATCH /rest/v1/tasks?id=eq.1` — update task fields (`title`, `description`, `completed`, `category_id`).
 
-## Pull Requests
-- PR in this repository (`statistics.html`): `TODO_ADD_PR_LINK_1`
-- PR in partner's repository (`statistics.html`): `TODO_ADD_PR_LINK_2`
